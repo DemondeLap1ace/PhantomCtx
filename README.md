@@ -1,12 +1,4 @@
-# PhantomCtx
-
-> 基于 [r3xmax/PhantomCtx](https://github.com/r3xmax/PhantomCtx) 的 Activation Context 劫持研究与工程化实现。仅用于授权的安全研究、红队评估和本地测试。
-
-## 简介
-
-PhantomCtx 通过修改目标进程的 Activation Context，把 IAT 中对指定 DLL 的解析重定向到同目录代理 DLL。代理负责转发原始导出，并可从内嵌 `RCDATA` 资源中内存映射载荷，无需把临时 DLL 释放到磁盘。
-
-本仓库保留原作者 Activation Context 劫持主线，并新增原生 x64 PE 门禁、代理分析/生成/验证、内嵌载荷启动、三文件交付验收和结构化 JSON 测试证据。
+保留原作者 Activation Context劫持主线，新增原生x64 PE 门禁/代理分析/生成/验证/内嵌载荷启动
 
 ## 主要能力
 
@@ -21,7 +13,6 @@ PhantomCtx 通过修改目标进程的 Activation Context，把 IAT 中对指定
 
 ## 构建
 
-要求：Windows x64、Visual Studio（MSVC）和 Windows SDK。在包含 `compile.bat` 的目录中，使用 **x64 Native Tools Command Prompt** 执行：
 
 ```bat
 compile.bat
@@ -63,18 +54,4 @@ cmd /c tests\run_proxy_cli_contract_tests.cmd
 cmd /c tests\run_wp2_a2_mpnotify_advapi32.cmd
 ```
 
-真实目标测试需要原生 x64 PowerShell、有效的 Microsoft 签名宿主和 MSVC 工具链。完整三文件包由验收脚本组装和校验。
 
-## 当前边界
-
-- 仅支持原生 x64。
-- `gate` 是 PE/导入兼容性门禁，不是 Authenticode 签名门禁。
-- `proxy generate` 依赖 MSVC；默认只展开一层 forwarder。
-- 内嵌载荷映射只处理普通导入和 `DIR64` 重定位；不支持 delay import、PEB 模块登记和 `DLL_PROCESS_DETACH`，映射区保持 RWX。
-- 三文件交付由测试脚本组装；CLI 只负责生成代理并 staging 原始 DLL。
-- 原 AC 解除映射后无法完整回滚；`runtime` 模式需自行评估影响。
-- 当前真实闭环只验证了 `mpnotify.exe!advapi32.dll`，载荷是业务测试夹具，不是生产载荷。
-
-## 免责声明
-
-本项目仅用于授权环境中的安全研究和测试。使用者需自行确保行为符合法律法规和授权范围。原项目版权与许可见 `LICENSE`。
